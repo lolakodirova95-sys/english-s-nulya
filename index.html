@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>Английский с нуля</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { background: #f4f6fb; color: #1b2233; font: 19px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  #app { max-width: 560px; margin: 0 auto;
+    padding: calc(var(--tg-safe-area-inset-top, env(safe-area-inset-top, 0px)) + var(--tg-content-safe-area-inset-top, 0px) + 14px)
+             16px calc(var(--tg-safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + 28px); }
+  h1 { font-size: 30px; line-height: 1.2; margin: 8px 0 6px; }
+  h2 { font-size: 22px; margin: 20px 0 10px; }
+  .sub { color: #5b6478; margin-bottom: 18px; }
+  button { font: inherit; color: inherit; border: 0; cursor: pointer; border-radius: 16px; }
+  button:active { transform: scale(.98); }
+  button:disabled { cursor: default; transform: none; }
+  .back { background: #e4e8f3; padding: 12px 20px; font-weight: 600; margin-bottom: 8px; }
+  .big { display: block; width: 100%; padding: 36px 20px; margin-bottom: 16px; font-size: 30px; font-weight: 700; color: #fff; background: #3b6cf6; }
+  .big.son { background: #12876f; }
+  .big small { display: block; font-size: 18px; font-weight: 400; margin-top: 6px; }
+  .card { background: #fff; border-radius: 18px; padding: 18px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(30,40,80,.07); }
+  .topic { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; }
+  .num { flex: none; width: 46px; height: 46px; border-radius: 50%; background: #e4e8f3; display: flex; align-items: center; justify-content: center; font-weight: 700; }
+  .num.ok { background: #1f9d55; color: #fff; }
+  .topic b { display: block; font-size: 21px; }
+  .topic span.meta { color: #5b6478; font-size: 17px; }
+  .stats { display: flex; gap: 12px; margin-bottom: 16px; }
+  .stats .card { flex: 1; text-align: center; margin: 0; }
+  .stats b { display: block; font-size: 34px; }
+  .en { font-size: 25px; font-weight: 700; }
+  .ru { margin-top: 4px; }
+  .read { color: #6a4fc4; margin-top: 4px; }
+  .listen { display: block; width: 100%; margin-top: 12px; padding: 14px; background: #e8efff; color: #1e47b8; font-weight: 700; }
+  .main { display: block; width: 100%; padding: 19px; margin-top: 16px; background: #3b6cf6; color: #fff; font-size: 21px; font-weight: 700; }
+  .second { background: #e4e8f3; color: #1b2233; }
+  .opt { display: block; width: 100%; text-align: left; padding: 17px 18px; margin-bottom: 10px; background: #fff; border: 2px solid #d5daea; font-size: 21px; }
+  .opt small { display: block; color: #6a4fc4; font-size: 17px; }
+  .opt:disabled { color: #1b2233; opacity: .55; }
+  .opt.right { border-color: #1f9d55; background: #e3f6ea; opacity: 1; }
+  .opt.wrong { border-color: #d64545; background: #fdeaea; opacity: 1; }
+  .bar { height: 10px; background: #e4e8f3; border-radius: 5px; overflow: hidden; margin: 6px 0 16px; }
+  .bar i { display: block; height: 100%; background: #3b6cf6; }
+  .msg { background: #fff; border-radius: 6px 20px 20px 20px; }
+  .hint { background: #fff5d6; border-radius: 14px; padding: 12px 16px; margin-bottom: 12px; }
+  .warn { background: #fff0e0; border: 2px solid #f0a050; border-radius: 14px; padding: 12px 16px; margin-bottom: 12px; }
+  .verdict { font-size: 24px; font-weight: 700; margin-bottom: 8px; }
+  .link { background: none; color: #1e47b8; text-decoration: underline; padding: 10px 0 0; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+
+/* Фраза: [английский, перевод, как читать].
+   Диалог: q — что пишут, qr — перевод, a — номер верной фразы, w — номера двух неверных, h — подсказка. */
+const DATA = {
+me: [
+ { title: "Знакомство", phrases: [
+  ["Hi! How are you?", "Привет! Как дела?", "хай! ха́у ар ю?"],
+  ["I'm fine, thank you.", "У меня всё хорошо, спасибо.", "айм файн, сэнк ю"],
+  ["My name is Anna.", "Меня зовут Анна.", "май нэйм из э́нна"],
+  ["Nice to meet you.", "Приятно познакомиться.", "найс ту мит ю"],
+  ["I speak Russian.", "Я говорю по-русски.", "ай спик рашн"],
+  ["I'm learning English.", "Я учу английский.", "айм лёрнинг и́нглиш"],
+  ["Could you say that again, please?", "Повторите, пожалуйста.", "куд ю сэй зэт эге́н, плиз?"],
+  ["Have a nice day!", "Хорошего дня!", "хэв э найс дэй!"]
+ ], dialogs: [
+  { q: "Hi, I'm Kate. What's your name?", qr: "Привет, я Кейт. Как вас зовут?", a: 2, w: [7, 5] },
+  { q: "Hello! How are you today?", qr: "Здравствуйте! Как вы сегодня?", a: 1, w: [2, 4] },
+  { q: "Oh, your English is good!", qr: "О, у вас хороший английский!", h: "Скажите, что вы пока учитесь.", a: 5, w: [3, 0] },
+  { q: "It was nice talking to you. Bye!", qr: "Было приятно пообщаться. Пока!", a: 7, w: [0, 2] }
+ ]},
+ { title: "Магазин", phrases: [
+  ["How much is it?", "Сколько это стоит?", "ха́у мач из ит?"],
+  ["I'm just looking, thank you.", "Я просто смотрю, спасибо.", "айм джаст лу́кинг, сэнк ю"],
+  ["Do you have a bigger size?", "У вас есть размер побольше?", "ду ю хэв э би́гэр сайз?"],
+  ["Can I try it on?", "Можно это примерить?", "кэн ай трай ит он?"],
+  ["I'll take it.", "Я это возьму.", "айл тэйк ит"],
+  ["Can I pay by card?", "Можно оплатить картой?", "кэн ай пэй бай кард?"],
+  ["I need a bag, please.", "Мне нужен пакет, пожалуйста.", "ай нид э бэг, плиз"],
+  ["Where is the milk?", "Где молоко?", "уэ́р из зэ милк?"]
+ ], dialogs: [
+  { q: "Hello! Can I help you?", qr: "Здравствуйте! Вам помочь?", h: "Помощь пока не нужна.", a: 1, w: [4, 5] },
+  { q: "Is this shirt OK?", qr: "Эта рубашка подходит?", h: "Она вам мала.", a: 2, w: [7, 5] },
+  { q: "That's twenty dollars.", qr: "С вас двадцать долларов.", h: "Наличных у вас нет.", a: 5, w: [0, 7] },
+  { q: "Here are your apples and bread.", qr: "Вот ваши яблоки и хлеб.", h: "Нести их не в чем.", a: 6, w: [3, 7] }
+ ]},
+ { title: "Кафе", phrases: [
+  ["A table for two, please.", "Столик на двоих, пожалуйста.", "э тэйбл фор ту, плиз"],
+  ["Can I see the menu?", "Можно посмотреть меню?", "кэн ай си зэ ме́ню?"],
+  ["I'd like a coffee, please.", "Мне, пожалуйста, кофе.", "айд лайк э ко́фи, плиз"],
+  ["No sugar, please.", "Без сахара, пожалуйста.", "но́у шу́гэр, плиз"],
+  ["What do you recommend?", "Что вы посоветуете?", "уот ду ю рэкэме́нд?"],
+  ["It's very tasty!", "Очень вкусно!", "итс ве́ри тэ́йсти!"],
+  ["Can I have the bill, please?", "Можно счёт, пожалуйста?", "кэн ай хэв зэ бил, плиз?"],
+  ["To go, please.", "С собой, пожалуйста.", "ту го́у, плиз"]
+ ], dialogs: [
+  { q: "Good evening! How many people?", qr: "Добрый вечер! Сколько вас?", a: 0, w: [6, 5] },
+  { q: "What would you like to drink?", qr: "Что будете пить?", a: 2, w: [0, 6] },
+  { q: "For here or to go?", qr: "Здесь или с собой?", a: 7, w: [1, 5] },
+  { q: "How is your food?", qr: "Как вам еда?", a: 5, w: [1, 0] }
+ ]},
+ { title: "Дорога", phrases: [
+  ["Excuse me, where is the metro?", "Извините, где метро?", "икскью́з ми, уэ́р из зэ ме́троу?"],
+  ["How do I get to the center?", "Как мне добраться до центра?", "ха́у ду ай гет ту зэ сэ́нтэр?"],
+  ["Is it far from here?", "Это далеко отсюда?", "из ит фар фром хи́эр?"],
+  ["Turn left.", "Поверните налево.", "тёрн лефт"],
+  ["Turn right.", "Поверните направо.", "тёрн райт"],
+  ["Go straight ahead.", "Идите прямо.", "го́у стрэйт эхе́д"],
+  ["I'm lost.", "Я заблудилась.", "айм лост"],
+  ["One ticket, please.", "Один билет, пожалуйста.", "уан ти́кит, плиз"]
+ ], dialogs: [
+  { q: "Are you OK? Do you need help?", qr: "Всё в порядке? Вам помочь?", h: "Вы не знаете, где находитесь.", a: 6, w: [3, 7] },
+  { q: "The museum? You can walk there.", qr: "Музей? Туда можно дойти пешком.", h: "Уточните, далеко ли идти.", a: 2, w: [6, 7] },
+  { q: "Next, please!", qr: "Следующий, пожалуйста!", h: "Вы у билетной кассы.", a: 7, w: [3, 5] },
+  { q: "Hi! Can I help you?", qr: "Здравствуйте! Вам помочь?", h: "Вам нужно метро.", a: 0, w: [4, 5] }
+ ]},
+ { title: "У врача", phrases: [
+  ["I need a doctor.", "Мне нужен врач.", "ай нид э до́ктэр"],
+  ["I don't feel well.", "Я плохо себя чувствую.", "ай до́унт фил уэл"],
+  ["I have a headache.", "У меня болит голова.", "ай хэв э хэ́дэйк"],
+  ["My stomach hurts.", "У меня болит живот.", "май ста́мэк хёртс"],
+  ["I have a fever.", "У меня температура.", "ай хэв э фи́вэр"],
+  ["I'm allergic to penicillin.", "У меня аллергия на пенициллин.", "айм элёрджик ту пенэси́лин"],
+  ["Where is the pharmacy?", "Где аптека?", "уэ́р из зэ фа́рмэси?"],
+  ["Please call an ambulance.", "Вызовите, пожалуйста, скорую.", "плиз кол эн э́мбьюлэнс"]
+ ], dialogs: [
+  { q: "Hello. What's wrong?", qr: "Здравствуйте. Что случилось?", h: "Вам нехорошо.", a: 1, w: [6, 5] },
+  { q: "Do you have any allergies?", qr: "У вас есть на что-нибудь аллергия?", a: 5, w: [2, 6] },
+  { q: "Let me check your temperature.", qr: "Давайте измерим вам температуру.", h: "Скажите, что у вас жар.", a: 4, w: [6, 3] },
+  { q: "You need this medicine.", qr: "Вам нужно это лекарство.", h: "Спросите, где его купить.", a: 6, w: [7, 4] }
+ ]}
+],
+son: [
+ { title: "Знакомство с ребятами", phrases: [
+  ["Hey, what's up?", "Привет, как оно?", "хэй, уотс ап?"],
+  ["Not much.", "Да так, ничего особенного.", "нот мач"],
+  ["I'm new here.", "Я тут новенький.", "айм нью хи́эр"],
+  ["What's your name?", "Как тебя зовут?", "уотс ёр нэйм?"],
+  ["I'm twelve.", "Мне двенадцать.", "айм туэлв"],
+  ["Where are you from?", "Ты откуда?", "уэ́р ар ю фром?"],
+  ["Can I join you?", "Можно с вами?", "кэн ай джойн ю?"],
+  ["See you later!", "Увидимся!", "си ю лэ́йтэр!"]
+ ], dialogs: [
+  { q: "Hey! What's up?", qr: "Привет! Как оно?", a: 1, w: [4, 7] },
+  { q: "How old are you?", qr: "Сколько тебе лет?", a: 4, w: [2, 1] },
+  { q: "I've never seen you before.", qr: "Я тебя раньше не видел.", a: 2, w: [7, 4] },
+  { q: "We're going to play football.", qr: "Мы идём играть в футбол.", h: "Ты тоже хочешь.", a: 6, w: [5, 3] },
+  { q: "OK, I have to go. Bye!", qr: "Ладно, мне пора. Пока!", a: 7, w: [3, 6] }
+ ]},
+ { title: "Школа", phrases: [
+  ["I don't understand.", "Я не понимаю.", "ай до́унт андэрстэ́нд"],
+  ["Can you help me?", "Можешь мне помочь?", "кэн ю хелп ми?"],
+  ["Can I borrow your pen?", "Можно взять твою ручку?", "кэн ай бо́роу ёр пэн?"],
+  ["What's our homework?", "Что нам задали на дом?", "уотс а́уэр хо́умуёрк?"],
+  ["I forgot my book.", "Я забыл учебник.", "ай фэрго́т май бук"],
+  ["What's the next lesson?", "Какой следующий урок?", "уотс зэ нэкст лесн?"],
+  ["Can I go to the bathroom?", "Можно выйти в туалет?", "кэн ай го́у ту зэ бэ́срум?"],
+  ["I'm done.", "Я всё сделал.", "айм дан"]
+ ], dialogs: [
+  { q: "Open your book, please.", qr: "Открой учебник, пожалуйста.", h: "Учебник остался дома.", a: 4, w: [7, 5] },
+  { q: "Have you finished the test?", qr: "Ты закончил тест?", a: 7, w: [2, 3] },
+  { q: "Write this down, please.", qr: "Запиши это, пожалуйста.", h: "Тебе нечем писать. Попроси у соседа.", a: 2, w: [3, 7] },
+  { q: "Math class is over. Let's go!", qr: "Урок математики закончился. Идём!", h: "Узнай, что дальше.", a: 5, w: [6, 4] },
+  { q: "Is everything clear?", qr: "Всё понятно?", h: "Тема совсем непонятная.", a: 0, w: [2, 6] }
+ ]},
+ { title: "Игры и телефон", phrases: [
+  ["What games do you play?", "В какие игры ты играешь?", "уот гэймз ду ю плэй?"],
+  ["Do you want to play?", "Хочешь поиграть?", "ду ю уонт ту плэй?"],
+  ["It's my turn.", "Моя очередь.", "итс май тёрн"],
+  ["That was awesome!", "Это было круто!", "зэт уоз о́сэм!"],
+  ["My phone is dead.", "У меня телефон сел.", "май фо́ун из дэд"],
+  ["Do you have a charger?", "У тебя есть зарядка?", "ду ю хэв э ча́рджер?"],
+  ["Send me the link.", "Скинь мне ссылку.", "сэнд ми зэ линк"],
+  ["The internet is slow.", "Интернет тормозит.", "зи и́нтэрнет из сло́у"]
+ ], dialogs: [
+  { q: "Why didn't you answer my message?", qr: "Почему ты не ответил на сообщение?", a: 4, w: [2, 0] },
+  { q: "I found a cool new game!", qr: "Я нашёл классную новую игру!", h: "Тебе интересно посмотреть.", a: 6, w: [2, 5] },
+  { q: "Your battery is at one percent!", qr: "У тебя один процент заряда!", a: 5, w: [0, 6] },
+  { q: "Why is the video not loading?", qr: "Почему видео не грузится?", a: 7, w: [3, 1] },
+  { q: "Who's next?", qr: "Кто следующий?", h: "Сейчас играешь ты.", a: 2, w: [4, 3] }
+ ]},
+ { title: "Спорт", phrases: [
+  ["What sport do you like?", "Какой спорт тебе нравится?", "уот спорт ду ю лайк?"],
+  ["I play football.", "Я играю в футбол.", "ай плэй фу́тбол"],
+  ["Pass me the ball!", "Дай мне пас!", "пэс ми зэ бол!"],
+  ["I'm on your team.", "Я в твоей команде.", "айм он ёр тим"],
+  ["Nice shot!", "Классный удар!", "найс шот!"],
+  ["We won!", "Мы выиграли!", "уи уан!"],
+  ["Let's play again.", "Давай сыграем ещё раз.", "летс плэй эге́н"],
+  ["I'm tired.", "Я устал.", "айм та́йэрд"]
+ ], dialogs: [
+  { q: "What do you do after school?", qr: "Что ты делаешь после школы?", a: 1, w: [5, 4] },
+  { q: "Whose team are you on?", qr: "Ты в чьей команде?", a: 3, w: [0, 6] },
+  { q: "I have the ball!", qr: "Мяч у меня!", h: "Ты свободен и стоишь у ворот.", a: 2, w: [7, 0] },
+  { q: "The game is over. Five to two for us!", qr: "Игра окончена. Пять – два в нашу пользу!", a: 5, w: [1, 0] },
+  { q: "Let's run one more lap!", qr: "Давай пробежим ещё круг!", h: "Сил больше нет.", a: 7, w: [4, 3] }
+ ]},
+ { title: "Еда с друзьями", phrases: [
+  ["I'm hungry.", "Я голодный.", "айм ха́нгри"],
+  ["Let's get pizza.", "Давай возьмём пиццу.", "летс гет пи́тсэ"],
+  ["Do you want some?", "Хочешь немного?", "ду ю уонт сам?"],
+  ["Yes, please.", "Да, спасибо.", "йес, плиз"],
+  ["No, thanks.", "Нет, спасибо.", "но́у, сэнкс"],
+  ["Can I have some water?", "Можно мне воды?", "кэн ай хэв сам уо́тэр?"],
+  ["It's so good!", "Так вкусно!", "итс со́у гуд!"],
+  ["I'm full.", "Я наелся.", "айм фул"]
+ ], dialogs: [
+  { q: "Why are you looking at my sandwich?", qr: "Чего ты смотришь на мой бутерброд?", a: 0, w: [7, 4] },
+  { q: "What should we order?", qr: "Что закажем?", a: 1, w: [6, 3] },
+  { q: "I have cookies. Do you want one?", qr: "У меня есть печенье. Будешь?", h: "Ты хочешь. Согласись вежливо.", a: 3, w: [7, 5] },
+  { q: "How is your burger?", qr: "Как тебе бургер?", a: 6, w: [5, 3] },
+  { q: "It's so hot today!", qr: "Сегодня так жарко!", h: "Хочется пить.", a: 5, w: [7, 1] }
+ ]}
+]};
+
+/* ---------- Прогресс ---------- */
+const KEY = "english-zero-v1";
+let saveFailed = false;
+function blank() { return { done: {}, best: {}, weak: [], streak: 0, day: "" }; }
+let store = { me: blank(), son: blank() };
+try {
+  const saved = JSON.parse(localStorage.getItem(KEY) || "null");
+  if (saved) for (const p of ["me", "son"]) Object.assign(store[p], saved[p]);
+} catch (e) { saveFailed = true; }
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(store)); }
+  catch (e) { saveFailed = true; }
+}
+function dayString(shift) {
+  const d = new Date();
+  d.setDate(d.getDate() + (shift || 0));
+  return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+}
+function markDay(p) {
+  const s = store[p], today = dayString();
+  if (s.day === today) return;
+  s.streak = s.day === dayString(-1) ? s.streak + 1 : 1;
+  s.day = today;
+}
+function currentStreak(p) {
+  const s = store[p];
+  return s.day === dayString() || s.day === dayString(-1) ? s.streak : 0;
+}
+
+/* ---------- Озвучка ---------- */
+const synth = window.speechSynthesis && window.SpeechSynthesisUtterance ? window.speechSynthesis : null;
+let voice = null;
+let voiceState = synth ? "unknown" : "none"; // ok | none | unknown
+let utterance = null, speakTimer = 0;
+
+function pickVoice() {
+  if (!synth) return;
+  const all = synth.getVoices();
+  if (!all.length) return;
+  const en = all.filter(v => /^en([-_]|$)/i.test(v.lang));
+  voice = en.find(v => /en[-_]US/i.test(v.lang) && v.localService)
+       || en.find(v => v.localService) || en[0] || null;
+  setVoiceState(voice ? "ok" : "none");
+}
+function setVoiceState(state) {
+  if (state === voiceState) return;
+  voiceState = state;
+  updateVoiceUI();
+}
+function updateVoiceUI() {
+  document.querySelectorAll("[data-novoice]").forEach(e => e.hidden = voiceState !== "none");
+  document.querySelectorAll("[data-fallback]").forEach(e => e.hidden = voiceState === "ok");
+}
+function speak(text) {
+  if (!synth) return;
+  pickVoice();
+  if (synth.getVoices().length && !voice) return; // английского голоса нет
+  clearTimeout(speakTimer);
+  synth.cancel();
+  const u = utterance = new SpeechSynthesisUtterance(text);
+  u.lang = voice ? voice.lang : "en-US";
+  if (voice) u.voice = voice;
+  u.rate = 0.7;
+  u.onstart = () => { clearTimeout(speakTimer); setVoiceState("ok"); };
+  u.onerror = e => {
+    if (e.error === "interrupted" || e.error === "canceled" || u !== utterance) return;
+    clearTimeout(speakTimer);
+    setVoiceState("none");
+  };
+  speakTimer = setTimeout(() => setVoiceState("none"), 4000);
+  synth.speak(u);
+}
+if (synth) {
+  pickVoice();
+  synth.onvoiceschanged = pickVoice;
+  setTimeout(pickVoice, 600);
+}
+
+/* ---------- Telegram ---------- */
+let tg = null;
+function initTelegram() {
+  const w = window.Telegram && window.Telegram.WebApp;
+  if (!w || !w.platform || w.platform === "unknown") return; // обычный браузер
+  tg = w;
+  const attempt = f => { try { f(); } catch (e) {} };
+  attempt(() => tg.ready());
+  attempt(() => tg.expand());
+  if (tg.isVersionAtLeast("6.1")) {
+    attempt(() => { tg.setHeaderColor("#f4f6fb"); tg.setBackgroundColor("#f4f6fb"); });
+    attempt(() => tg.BackButton.onClick(goBack));
+  }
+  if (tg.isVersionAtLeast("7.7")) attempt(() => tg.disableVerticalSwipes());
+  if (tg.isVersionAtLeast("8.0") && /^(ios|android)/.test(tg.platform)) attempt(() => tg.requestFullscreen());
+  syncBack();
+}
+function syncBack() {
+  const useTg = tg && tg.isVersionAtLeast("6.1");
+  const home = route.screen === "home";
+  if (useTg) home ? tg.BackButton.hide() : tg.BackButton.show();
+  document.querySelectorAll(".back").forEach(b => b.hidden = !!useTg);
+}
+
+/* ---------- Навигация ---------- */
+const app = document.getElementById("app");
+let route = { screen: "home" };
+let quiz = null;
+let guarded = false; // чтобы системная «Назад» в браузере не закрывала приложение
+
+function go(next) {
+  if (synth) synth.cancel();
+  clearTimeout(speakTimer);
+  route = next;
+  if (next.screen !== "home" && !guarded) { history.pushState({ app: 1 }, ""); guarded = true; }
+  render();
+  window.scrollTo(0, 0);
+}
+function goBack() {
+  if (route.screen === "topics") go({ screen: "home" });
+  else if (route.screen === "topic") go({ screen: "topics", p: route.p });
+  else if (route.screen === "quiz" || route.screen === "result")
+    go(quiz.t === null ? { screen: "topics", p: quiz.p } : { screen: "topic", p: quiz.p, t: quiz.t });
+}
+window.addEventListener("popstate", () => { guarded = false; goBack(); });
+
+/* ---------- Экраны ---------- */
+const backBtn = '<button class="back" data-act="back">← Назад</button>';
+const noVoice = () => `<div class="warn" data-novoice ${voiceState === "none" ? "" : "hidden"}>
+  <b>Озвучка не работает:</b> на этом телефоне нет английского голоса или приложение не даёт его включить.
+  Читайте фразу по тексту и русским буквам.</div>`;
+const listenBtn = text => `<button class="listen" data-act="say" data-text="${text.replace(/"/g, "&quot;")}">🔊 Послушать</button>`;
+
+function plural(n, one, few, many) {
+  const a = n % 100, b = n % 10;
+  return a > 10 && a < 15 ? many : b === 1 ? one : b > 1 && b < 5 ? few : many;
+}
+function summary(p) {
+  const n = Object.keys(store[p].done).length;
+  return `Пройдено тем: ${n} из ${DATA[p].length}`;
+}
+
+const screens = {
+  home() {
+    return `<h1>Английский с нуля</h1><p class="sub">Живые разговорные фразы. Кто занимается?</p>
+      <button class="big" data-act="profile" data-p="me">Для меня<small>${summary("me")}</small></button>
+      <button class="big son" data-act="profile" data-p="son">Для сына<small>${summary("son")}</small></button>
+      ${saveFailed ? '<div class="warn">Телефон не даёт сохранять прогресс. После закрытия он пропадёт.</div>' : ""}`;
+  },
+  topics({ p }) {
+    const s = store[p], son = p === "son";
+    const points = Object.values(s.best).reduce((a, b) => a + b, 0);
+    const streak = currentStreak(p);
+    let html = backBtn + `<h1>${son ? "Твои темы" : "Мои темы"}</h1><p class="sub">${summary(p)}</p>`;
+    if (son) html += `<div class="stats">
+      <div class="card"><b>${points}</b>${plural(points, "очко", "очка", "очков")}</div>
+      <div class="card"><b>${streak}</b>${plural(streak, "день", "дня", "дней")} подряд</div></div>`;
+    DATA[p].forEach((topic, t) => {
+      const max = (topic.phrases.length + topic.dialogs.length) * 10;
+      const meta = son ? `Очки: ${s.best[t] || 0} из ${max}` : s.done[t] ? "Пройдено" : "8 фраз и 2 задания";
+      html += `<button class="card topic" data-act="topic" data-t="${t}">
+        <span class="num ${s.done[t] ? "ok" : ""}">${s.done[t] ? "✓" : t + 1}</span>
+        <span><b>${topic.title}</b><span class="meta">${meta}</span></span></button>`;
+    });
+    if (s.weak.length) html += `<button class="main second" data-act="review">Повторить ошибки (${s.weak.length})</button>`;
+    return html;
+  },
+  topic({ p, t }) {
+    const topic = DATA[p][t];
+    let html = backBtn + `<h1>${topic.title}</h1>
+      <p class="sub">${p === "son" ? "Послушай каждую фразу и повтори вслух." : "Послушайте каждую фразу и повторите вслух."}</p>` + noVoice();
+    for (const [en, ru, read] of topic.phrases)
+      html += `<div class="card"><div class="en">${en}</div><div class="ru">${ru}</div><div class="read">${read}</div>${listenBtn(en)}</div>`;
+    return html + `<button class="main" data-act="start">К заданиям →</button>`;
+  },
+  quiz() {
+    const q = quiz, item = q.queue[q.pos], topic = DATA[q.p][item.t], son = q.p === "son";
+    const solved = q.solved.size, total = q.total;
+    let html = backBtn + `<div class="bar"><i style="width:${solved / total * 100}%"></i></div>`;
+    if (item.again) html += `<div class="hint">Повторяем фразу, где была ошибка.</div>`;
+    if (item.kind === "listen") {
+      const en = topic.phrases[item.i][0];
+      html += `<h2>${q.t === null ? "Повторение" : "Задание 1"}. Что значит эта фраза?</h2>` + noVoice() +
+        `<div class="card"><div class="en" data-fallback ${voiceState === "ok" ? "hidden" : ""}>${en}</div>${listenBtn(en)}</div>`;
+    } else {
+      const d = topic.dialogs[item.i];
+      html += `<h2>Задание 2. ${son ? "Тебе пишут. Что ответишь?" : "Вам пишут. Что ответите?"}</h2>` + noVoice() +
+        `<div class="card msg"><div class="en">${d.q}</div>
+          <div class="ru" id="tr" hidden>${d.qr}</div>
+          <button class="link" data-act="translate">Показать перевод</button>${listenBtn(d.q)}</div>`;
+      if (d.h) html += `<div class="hint">${d.h}</div>`;
+    }
+    item.options.forEach(i => {
+      const [en, ru, read] = topic.phrases[i];
+      const label = item.kind === "listen" ? ru : `${en}<small>${read}</small>`;
+      html += `<button class="opt" data-act="answer" data-i="${i}">${label}</button>`;
+    });
+    return html + `<div id="feedback"></div>`;
+  },
+  result() {
+    const q = quiz, son = q.p === "son";
+    let html = backBtn + `<h1>${q.t === null ? "Ошибки повторены" : son ? "Тема пройдена" : "Тема пройдена!"}</h1>
+      <div class="card"><div class="verdict">С первого раза: ${q.first} из ${q.total}</div>`;
+    if (son && q.t !== null) {
+      const streak = currentStreak("son");
+      html += `<div>Очки за эту попытку: <b>${q.first * 10}</b><br>Лучший результат темы: <b>${store.son.best[q.t]}</b><br>
+        Дней подряд: <b>${streak}</b></div>`;
+    }
+    html += `</div><button class="main" data-act="topics">К темам</button>`;
+    if (q.t !== null) html += `<button class="main second" data-act="start">Пройти задания ещё раз</button>`;
+    return html;
+  }
+};
+
+function render() {
+  app.innerHTML = screens[route.screen](route);
+  syncBack();
+}
+
+/* ---------- Задания ---------- */
+function shuffle(list) {
+  const a = list.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function listenItem(p, t, i) {
+  const others = shuffle(DATA[p][t].phrases.map((_, k) => k).filter(k => k !== i)).slice(0, 3);
+  return { kind: "listen", t, i, answer: i, options: shuffle([i, ...others]) };
+}
+function dialogItem(p, t, i) {
+  const d = DATA[p][t].dialogs[i];
+  return { kind: "dialog", t, i, answer: d.a, options: shuffle([d.a, ...d.w]) };
+}
+function startQuiz(p, t) {
+  let queue;
+  if (t === null) {
+    queue = shuffle(store[p].weak).map(w => { const [a, b] = w.split(":").map(Number); return listenItem(p, a, b); });
+  } else {
+    const topic = DATA[p][t];
+    queue = shuffle(topic.phrases.map((_, i) => i)).map(i => listenItem(p, t, i))
+      .concat(shuffle(topic.dialogs.map((_, i) => i)).map(i => dialogItem(p, t, i)));
+  }
+  if (!queue.length) return;
+  quiz = { p, t, queue, pos: 0, total: queue.length, first: 0, solved: new Set(), missed: new Set() };
+  showQuestion();
+}
+function currentPrompt() {
+  const item = quiz.queue[quiz.pos], topic = DATA[quiz.p][item.t];
+  return item.kind === "listen" ? topic.phrases[item.i][0] : topic.dialogs[item.i].q;
+}
+function showQuestion() {
+  go({ screen: "quiz" });
+  speak(currentPrompt());
+}
+function answer(i) {
+  const q = quiz, item = q.queue[q.pos], s = store[q.p];
+  if (item.answered) return;
+  item.answered = true;
+  const right = i === item.answer;
+  const id = item.kind + ":" + item.t + ":" + item.i;
+  const phraseId = item.t + ":" + item.answer;
+  const [en, ru, read] = DATA[q.p][item.t].phrases[item.answer];
+  markDay(q.p);
+  if (right) {
+    q.solved.add(id);
+    if (!q.missed.has(id)) q.first++;
+    const pending = q.queue.slice(q.pos + 1).some(x => x.again && x.t === item.t && x.answer === item.answer);
+    if ((item.again || q.t === null) && !pending) s.weak = s.weak.filter(w => w !== phraseId);
+  } else {
+    q.missed.add(id);
+    if (!s.weak.includes(phraseId)) s.weak.push(phraseId);
+    const copy = { ...item, answered: false, again: true, options: shuffle(item.options) };
+    q.queue.splice(Math.min(q.pos + 4, q.queue.length), 0, copy);
+  }
+  save();
+  app.querySelectorAll(".opt").forEach(b => {
+    const k = Number(b.dataset.i);
+    b.disabled = true;
+    if (k === item.answer) b.classList.add("right");
+    else if (k === i) b.classList.add("wrong");
+  });
+  const tr = document.getElementById("tr");
+  if (tr) { tr.hidden = false; app.querySelector('[data-act=translate]').hidden = true; }
+  const fb = document.getElementById("feedback");
+  fb.innerHTML = `<div class="card"><div class="verdict">${right ? "✅ Верно!" : "❌ Не то. Верный ответ:"}</div>
+    <div class="en">${en}</div><div class="ru">${ru}</div><div class="read">${read}</div>${listenBtn(en)}</div>
+    <button class="main" data-act="next">Дальше →</button>`;
+  fb.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+function next() {
+  quiz.pos++;
+  if (quiz.pos < quiz.queue.length) return showQuestion();
+  const s = store[quiz.p];
+  if (quiz.t !== null) {
+    s.done[quiz.t] = 1;
+    s.best[quiz.t] = Math.max(s.best[quiz.t] || 0, quiz.first * 10);
+    save();
+  }
+  go({ screen: "result" });
+}
+
+app.addEventListener("click", e => {
+  const b = e.target.closest("[data-act]");
+  if (!b) return;
+  const d = b.dataset;
+  switch (d.act) {
+    case "profile": go({ screen: "topics", p: d.p }); break;
+    case "topic": go({ screen: "topic", p: route.p, t: Number(d.t) }); break;
+    case "say": speak(d.text); break;
+    case "start": route.screen === "topic" ? startQuiz(route.p, route.t) : startQuiz(quiz.p, quiz.t); break;
+    case "review": startQuiz(route.p, null); break;
+    case "answer": answer(Number(d.i)); break;
+    case "next": next(); break;
+    case "back": goBack(); break;
+    case "topics": go({ screen: "topics", p: quiz.p }); break;
+    case "translate": document.getElementById("tr").hidden = false; b.hidden = true; break;
+  }
+});
+
+render();
+
+// Скрипт Telegram грузится отдельно: без него приложение тоже работает.
+const tgScript = document.createElement("script");
+tgScript.src = "https://telegram.org/js/telegram-web-app.js";
+tgScript.onload = initTelegram;
+document.head.appendChild(tgScript);
+</script>
+</body>
+</html>
